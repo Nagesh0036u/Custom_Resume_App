@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Enterprise Resume Intelligence</title>
+    <style>
+        body {
+            /* 1. Transparent Background Image Trick: 
+               The 0.85 means the white layer is 85% solid, making the background image 15% visible (faded).
+               Change both 0.85 numbers to 0.70 to make the background image stand out more! */
+            background-image: linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)), url("{{ url_for('static', filename='bg.jpg') }}");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        /* 2. Company Logo Styling */
+        .logo-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%; /* Perfect Circle */
+            margin-bottom: 30px;
+            object-fit: cover;
+            border: 4px solid white;
+            background-color: white;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        /* 3. Smooth Role Selector (HR vs Student) */
+        .role-selector-container {
+            background-color: white;
+            padding: 8px;
+            border-radius: 30px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+            margin-bottom: 40px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .role-option {
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s ease;
+            font-size: 15px;
+            color: #666;
+            border: 2px solid transparent;
+            background: none;
+        }
+
+        .active-hr {
+            background-color: #ff66a3 !important; /* Pink Accent for HR */
+            color: white !important;
+        }
+
+        .active-student {
+            background-color: #1a1a1a !important; /* Black Accent for Student */
+            color: white !important;
+        }
+
+        form {
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .top-row {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 40px;
+            gap: 30px;
+        }
+
+        .input-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 4. Smooth Curved Upload Boxes */
+        .upload-box {
+            width: 100%;
+            height: 190px;
+            border-radius: 25px; /* Extremely smooth curves */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+            transition: 0.3s;
+            cursor: pointer;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        input[type="file"] {
+            display: none; /* Hide standard gray file button */
+        }
+
+        /* Pink Box for Job Description */
+        .jd-box {
+            background-color: #ffe6f0; 
+            border: 4px dashed #ff66a3; 
+            color: #ff66a3;
+        }
+
+        /* Black Box for Resume */
+        .resume-box {
+            background-color: #1a1a1a; 
+            border: 4px dashed #555555; 
+            color: #ffffff; 
+        }
+
+        .upload-box h3 {
+            margin: 0 0 8px 0;
+        }
+
+        .upload-box:hover {
+            transform: translateY(-3px); /* Gentle floating effect */
+        }
+
+        /* 5. Red Calculate Button */
+        .calc-btn {
+            background-color: #ff3333; 
+            color: white;
+            border: none;
+            border-radius: 30px; 
+            padding: 18px 45px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(255, 51, 51, 0.35);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .calc-btn:hover {
+            transform: scale(1.04);
+            box-shadow: 0 12px 25px rgba(255, 51, 51, 0.5);
+        }
+
+        /* 6. Lower Dashboard Output Results Area */
+        .results-container {
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .match-percent-box {
+            background-color: white;
+            border: 2px solid #eaeaea;
+            border-radius: 20px; 
+            padding: 15px 50px;
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 35px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            color: #222;
+        }
+
+        .analysis-card {
+            width: 100%;
+            background-color: white;
+            border-radius: 25px; 
+            padding: 35px;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+            box-sizing: border-box;
+        }
+
+        .analysis-card h3 {
+            margin-top: 0;
+            font-size: 20px;
+            color: #222;
+            border-bottom: 2px solid #fafafa;
+            padding-bottom: 12px;
+        }
+
+        .skill-tag {
+            display: inline-block;
+            padding: 8px 18px;
+            border-radius: 15px;
+            margin: 6px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .known-tag {
+            background-color: #e6ffed;
+            color: #1a7f37;
+            border: 1px solid #acf2bd;
+        }
+
+        .missing-tag {
+            background-color: #ffebe9;
+            color: #cf222e;
+            border: 1px solid #ffc1c0;
+        }
+    </style>
+    <script>
+        // Smooth toggle handling logic (Fixed 'def' typo to 'function')
+        function selectRole(role) {
+            document.getElementById('user_role_input').value = role;
+            if(role === 'hr') {
+                document.getElementById('btn-hr').className = "role-option active-hr";
+                document.getElementById('btn-student').className = "role-option";
+            } else {
+                document.getElementById('btn-hr').className = "role-option";
+                document.getElementById('btn-student').className = "role-option active-student";
+            }
+        }
+    </script>
+</head>
+<body>
+
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="logo-circle" onerror="this.style.display='none'">
+
+    <form method="POST" enctype="multipart/form-data">
+        
+        <input type="hidden" name="user_role" id="user_role_input" value="{{ user_role }}">
+
+        <div class="role-selector-container">
+            <button type="button" id="btn-hr" class="role-option {% if user_role == 'hr' %}active-hr{% endif %}" onclick="selectRole('hr')">🏢 HR Manager Portal</button>
+            <button type="button" id="btn-student" class="role-option {% if user_role == 'student' %}active-student{% endif %}" onclick="selectRole('student')">🎓 Student Dashboard</button>
+        </div>
+
+        <div class="top-row">
+            <div class="input-group">
+                <label class="upload-box jd-box">
+                    <h3>📁 Upload Job Description</h3>
+                    <p>(PDF, DOCX, TXT)</p>
+                    <input type="file" name="job_desc_file" accept=".pdf,.txt,.docx" required onchange="this.parentElement.querySelector('p').innerText = this.files[0].name">
+                </label>
+            </div>
+            
+            <button type="submit" class="calc-btn">Analyze Profile</button>
+            
+            <div class="input-group">
+                <label class="upload-box resume-box">
+                    <h3>📁 Upload Resume</h3>
+                    <p>(PDF, DOCX, TXT)</p>
+                    <input type="file" name="resume_file" accept=".pdf,.txt,.docx" required onchange="this.parentElement.querySelector('p').innerText = this.files[0].name">
+                </label>
+            </div>
+        </div>
+    </form>
+
+    {% if match_score is not none %}
+    <div class="results-container">
+        
+        <div class="match-percent-box">
+            {% if user_role == 'hr' %}
+                Candidate Screening Fit: {{ match_score }}%
+            {% else %}
+                Your Alignment to This Company: {{ match_score }}%
+            {% endif %}
+        </div>
+
+        <div class="analysis-card">
+            <h3>
+                {% if user_role == 'hr' %}
+                    ✅ Skills the candidate already possesses for this role:
+                {% else %}
+                    ✅ Strong skills you already have that match this job:
+                {% endif %}
+            </h3>
+            <div style="margin-top: 15px;">
+                {% if has_list %}
+                    {% for skill in has_list %}
+                        <span class="skill-tag known-tag">{{ skill }}</span>
+                    {% endfor %}
+                {% else %}
+                    <p style="color: #666;">No explicit technical skill intersections parsed.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="analysis-card">
+            <h3>
+                {% if user_role == 'hr' %}
+                    ❌ Technical requirements the candidate currently lacks:
+                {% else %}
+                    📚 Key skills you should learn or improve to crack this role:
+                {% endif %}
+            </h3>
+            <div style="margin-top: 15px;">
+                {% if missing_list %}
+                    {% for skill in missing_list %}
+                        <span class="skill-tag missing-tag">{{ skill }}</span>
+                    {% endfor %}
+                {% else %}
+                    <p style="color: #1a7f37; font-weight: bold;">Exceptional coverage! No significant skill gaps detected.</p>
+                {% endif %}
+            </div>
+        </div>
+        
+    </div>
+    {% endif %}
+
+</body>
+</html>
